@@ -1,0 +1,10 @@
+kiosko-plugin-timer
+Copyright (c) 2026 Loksly. MIT licence (see LICENSE).
+
+No third-party data or code: the plugin reads and writes one small file in
+its data folder and contacts nothing on the network. The samples of the
+gallery and the store (src/demo.ts) are made up.
+
+"Pomodoro Technique" is a registered trademark of Francesco Cirillo; the
+plugin is not associated with him or his company and uses the word only to
+describe the widely known way of working in timed rounds with breaks.

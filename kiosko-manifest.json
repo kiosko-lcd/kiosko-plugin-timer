@@ -1,0 +1,750 @@
+{
+  "manifest": 1,
+  "id": "timer",
+  "package": "kiosko-plugin-timer",
+  "name": {
+    "en": "Timers",
+    "es": "Temporizadores",
+    "de": "Timer",
+    "zh-Hans": "计时器",
+    "zh-Hant": "計時器"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "A timer, a stopwatch, a pomodoro, a scoreboard and reminders to drink water or stretch, started with a tap. When the time is up, an alert takes the screens over. Nothing on the network.",
+    "es": "Temporizador, cronómetro, pomodoro, marcador y recordatorios para beber agua o estirarse, que se manejan con un toque. Cuando se acaba el tiempo, un aviso ocupa las pantallas. Nada por la red.",
+    "de": "Timer, Stoppuhr, Pomodoro, Anzeigetafel und Erinnerungen ans Trinken oder Strecken, per Tippen bedient. Ist die Zeit um, übernimmt eine Meldung die Bildschirme. Nichts übers Netz.",
+    "zh-Hans": "倒计时、秒表、番茄钟、记分牌，以及喝水、活动的定时提醒，轻触即可操作。时间到时，提醒会占满屏幕。不联网。",
+    "zh-Hant": "倒數計時、碼錶、番茄鐘、記分板，以及喝水、活動的定時提醒，輕觸即可操作。時間到時，提醒會佔滿螢幕。不連網。"
+  },
+  "author": "Loksly",
+  "license": "MIT",
+  "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-timer#readme",
+  "repository": "https://github.com/kiosko-lcd/kiosko-plugin-timer",
+  "icon": "timer",
+  "sdk": "^0.2.0",
+  "platforms": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "languages": [
+    "en",
+    "es",
+    "de",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "categories": [
+    "time",
+    "productivity",
+    "fun"
+  ],
+  "tags": [
+    "timer",
+    "countdown",
+    "kitchen",
+    "touch",
+    "stopwatch",
+    "pomodoro",
+    "focus",
+    "breaks",
+    "score",
+    "scoreboard",
+    "game",
+    "reminder",
+    "water",
+    "stretch",
+    "health"
+  ],
+  "permissions": {},
+  "riskyOptions": [],
+  "requires": [],
+  "capabilities": [
+    "touch",
+    "alerts"
+  ],
+  "kiosko": "0.2.24",
+  "optional": [],
+  "widgets": [
+    {
+      "type": "timer/countdown",
+      "name": {
+        "en": "Timer",
+        "es": "Temporizador",
+        "de": "Timer",
+        "zh-Hans": "倒计时",
+        "zh-Hant": "倒數計時"
+      },
+      "description": {
+        "en": "A timer: a tap starts it, pauses it and goes on; \"Reset\" clears it. When the time is up, an alert takes the screens over until it is seen, and the tile says so until a tap clears it.",
+        "es": "Un temporizador: un toque lo pone en marcha, lo pausa y lo reanuda; «Reiniciar» lo borra. Cuando se acaba el tiempo, un aviso ocupa las pantallas hasta que se ve, y la tesela lo dice hasta que un toque lo borra.",
+        "de": "Ein Timer: Tippen startet, pausiert und setzt fort; „Zurücksetzen“ löscht ihn. Ist die Zeit um, übernimmt eine Meldung die Bildschirme, bis sie gesehen wird, und die Kachel zeigt es, bis ein Tippen sie löscht.",
+        "zh-Hans": "倒计时：轻触开始、暂停和继续；“重置”清除。时间到时，提醒会占满屏幕直到被看到，图块会一直显示，直到轻触清除。",
+        "zh-Hant": "倒數計時：輕觸開始、暫停和繼續；「重置」清除。時間到時，提醒會佔滿螢幕直到被看到，圖塊會一直顯示，直到輕觸清除。"
+      },
+      "icon": "timer",
+      "category": "time",
+      "tags": [
+        "timer",
+        "countdown",
+        "kitchen",
+        "touch"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 90
+        },
+        "preferred": {
+          "w": 320,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "timer/state"
+      ],
+      "options": {
+        "default": {
+          "name": "",
+          "durationMs": 600000
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "description": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Name",
+                "es": "Nombre",
+                "de": "Name",
+                "zh-Hans": "名称",
+                "zh-Hant": "名稱"
+              },
+              "help": {
+                "en": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+                "es": "Los widgets de un tipo con el mismo nombre comparten uno, en todas las pantallas: se empieza en una y se ve en todas. Vacío: el nombre del tipo.",
+                "de": "Widgets einer Art mit gleichem Namen teilen sich einen, auf allen Bildschirmen: auf einem starten, auf allen sehen. Leer: der Name der Art.",
+                "zh-Hans": "同类小组件名称相同则共用一个，所有屏幕同步：在一处开始，处处可见。留空：使用类型名称。",
+                "zh-Hant": "同類小工具名稱相同則共用一個，所有螢幕同步：在一處開始，處處可見。留空：使用類型名稱。"
+              }
+            },
+            "type": "string",
+            "maxLength": 40
+          },
+          "durationMs": {
+            "title": "Length",
+            "default": 600000,
+            "x-ui": {
+              "label": {
+                "en": "Length",
+                "es": "Duración",
+                "de": "Dauer",
+                "zh-Hans": "时长",
+                "zh-Hant": "時長"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 5000
+          }
+        }
+      },
+      "screenshot": "docs/countdown.png",
+      "animated": false,
+      "urgent": true
+    },
+    {
+      "type": "timer/stopwatch",
+      "name": {
+        "en": "Stopwatch",
+        "es": "Cronómetro",
+        "de": "Stoppuhr",
+        "zh-Hans": "秒表",
+        "zh-Hant": "碼錶"
+      },
+      "description": {
+        "en": "A stopwatch: a tap starts it, pauses it and goes on; \"Reset\" clears it. Hours, minutes and seconds.",
+        "es": "Un cronómetro: un toque lo pone en marcha, lo pausa y lo reanuda; «Reiniciar» lo pone a cero. Horas, minutos y segundos.",
+        "de": "Eine Stoppuhr: Tippen startet, pausiert und setzt fort; „Zurücksetzen“ stellt sie auf null. Stunden, Minuten und Sekunden.",
+        "zh-Hans": "秒表：轻触开始、暂停和继续；“重置”归零。显示时、分、秒。",
+        "zh-Hant": "碼錶：輕觸開始、暫停和繼續；「重置」歸零。顯示時、分、秒。"
+      },
+      "icon": "watch",
+      "category": "time",
+      "tags": [
+        "stopwatch",
+        "timer",
+        "touch"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 90
+        },
+        "preferred": {
+          "w": 320,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "timer/state"
+      ],
+      "options": {
+        "default": {
+          "name": ""
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "description": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Name",
+                "es": "Nombre",
+                "de": "Name",
+                "zh-Hans": "名称",
+                "zh-Hant": "名稱"
+              },
+              "help": {
+                "en": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+                "es": "Los widgets de un tipo con el mismo nombre comparten uno, en todas las pantallas: se empieza en una y se ve en todas. Vacío: el nombre del tipo.",
+                "de": "Widgets einer Art mit gleichem Namen teilen sich einen, auf allen Bildschirmen: auf einem starten, auf allen sehen. Leer: der Name der Art.",
+                "zh-Hans": "同类小组件名称相同则共用一个，所有屏幕同步：在一处开始，处处可见。留空：使用类型名称。",
+                "zh-Hant": "同類小工具名稱相同則共用一個，所有螢幕同步：在一處開始，處處可見。留空：使用類型名稱。"
+              }
+            },
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "screenshot": "docs/stopwatch.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "timer/pomodoro",
+      "name": {
+        "en": "Pomodoro",
+        "es": "Pomodoro",
+        "de": "Pomodoro",
+        "zh-Hans": "番茄钟",
+        "zh-Hant": "番茄鐘"
+      },
+      "description": {
+        "en": "Focus and breaks: 25 minutes of work and a 5-minute break, a long one every fourth round (all of it can be changed). A tap starts a round, pauses and goes on; the break follows the work by itself, and an alert says when each begins.",
+        "es": "Concentración y descansos: 25 minutos de trabajo y 5 de pausa, una larga cada cuatro rondas (todo se puede cambiar). Un toque empieza una ronda, la pausa y la reanuda; el descanso sigue solo al trabajo, y un aviso dice cuándo empieza cada uno.",
+        "de": "Fokus und Pausen: 25 Minuten Arbeit und 5 Minuten Pause, jede vierte Runde eine lange (alles änderbar). Tippen startet eine Runde, pausiert und setzt fort; die Pause folgt von selbst, und eine Meldung sagt, wann was beginnt.",
+        "zh-Hans": "专注与休息：工作 25 分钟、休息 5 分钟，每四轮一次长休息（均可修改）。轻触开始一轮、暂停和继续；工作结束后自动进入休息，每段开始时都会提醒。",
+        "zh-Hant": "專注與休息：工作 25 分鐘、休息 5 分鐘，每四輪一次長休息（均可修改）。輕觸開始一輪、暫停和繼續；工作結束後自動進入休息，每段開始時都會提醒。"
+      },
+      "icon": "hourglass",
+      "category": "productivity",
+      "tags": [
+        "pomodoro",
+        "focus",
+        "timer",
+        "breaks",
+        "touch"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 90
+        },
+        "preferred": {
+          "w": 320,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "timer/state"
+      ],
+      "options": {
+        "default": {
+          "name": "",
+          "workMs": 1500000,
+          "shortMs": 300000,
+          "longMs": 900000,
+          "longEvery": 4
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "description": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Name",
+                "es": "Nombre",
+                "de": "Name",
+                "zh-Hans": "名称",
+                "zh-Hant": "名稱"
+              },
+              "help": {
+                "en": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+                "es": "Los widgets de un tipo con el mismo nombre comparten uno, en todas las pantallas: se empieza en una y se ve en todas. Vacío: el nombre del tipo.",
+                "de": "Widgets einer Art mit gleichem Namen teilen sich einen, auf allen Bildschirmen: auf einem starten, auf allen sehen. Leer: der Name der Art.",
+                "zh-Hans": "同类小组件名称相同则共用一个，所有屏幕同步：在一处开始，处处可见。留空：使用类型名称。",
+                "zh-Hant": "同類小工具名稱相同則共用一個，所有螢幕同步：在一處開始，處處可見。留空：使用類型名稱。"
+              }
+            },
+            "type": "string",
+            "maxLength": 40
+          },
+          "workMs": {
+            "title": "Focus",
+            "default": 1500000,
+            "x-ui": {
+              "label": {
+                "en": "Focus",
+                "es": "Concentración",
+                "de": "Fokus",
+                "zh-Hans": "专注时长",
+                "zh-Hant": "專注時長"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 60000
+          },
+          "shortMs": {
+            "title": "Short break",
+            "default": 300000,
+            "x-ui": {
+              "label": {
+                "en": "Short break",
+                "es": "Pausa corta",
+                "de": "Kurze Pause",
+                "zh-Hans": "短休息",
+                "zh-Hant": "短休息"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 60000
+          },
+          "longMs": {
+            "title": "Long break",
+            "default": 900000,
+            "x-ui": {
+              "label": {
+                "en": "Long break",
+                "es": "Pausa larga",
+                "de": "Lange Pause",
+                "zh-Hans": "长休息",
+                "zh-Hant": "長休息"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 60000
+          },
+          "longEvery": {
+            "title": "Long break every",
+            "description": "Rounds.",
+            "default": 4,
+            "x-ui": {
+              "label": {
+                "en": "Long break every",
+                "es": "Pausa larga cada",
+                "de": "Lange Pause alle",
+                "zh-Hans": "每几轮长休息",
+                "zh-Hant": "每幾輪長休息"
+              },
+              "help": {
+                "en": "Rounds.",
+                "es": "Rondas.",
+                "de": "Runden.",
+                "zh-Hans": "轮。",
+                "zh-Hant": "輪。"
+              }
+            },
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          }
+        }
+      },
+      "screenshot": "docs/pomodoro.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "timer/score",
+      "name": {
+        "en": "Scoreboard",
+        "es": "Marcador",
+        "de": "Anzeigetafel",
+        "zh-Hans": "记分牌",
+        "zh-Hant": "記分板"
+      },
+      "description": {
+        "en": "A scoreboard for two sides, for a game at home: a tap on a side adds a point; the strip at the foot takes one off and, tapped twice in its middle, clears both.",
+        "es": "Un marcador para dos, para jugar en casa: un toque en un lado suma un punto; la franja de abajo quita uno y, con dos toques en el centro, pone los dos a cero.",
+        "de": "Eine Anzeigetafel für zwei Seiten, für ein Spiel zu Hause: Tippen auf eine Seite gibt einen Punkt; der Streifen unten zieht einen ab und setzt, zweimal in der Mitte getippt, beide auf null.",
+        "zh-Hans": "双方记分牌，适合在家玩游戏：轻触一侧加一分；底部条可减一分，中间连按两次则双方清零。",
+        "zh-Hant": "雙方記分板，適合在家玩遊戲：輕觸一側加一分；底部條可減一分，中間連按兩次則雙方歸零。"
+      },
+      "icon": "trophy",
+      "category": "fun",
+      "tags": [
+        "score",
+        "scoreboard",
+        "game",
+        "touch"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 90
+        },
+        "preferred": {
+          "w": 360,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "timer/state"
+      ],
+      "options": {
+        "default": {
+          "name": "",
+          "left": "",
+          "right": ""
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "description": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Name",
+                "es": "Nombre",
+                "de": "Name",
+                "zh-Hans": "名称",
+                "zh-Hant": "名稱"
+              },
+              "help": {
+                "en": "Widgets of a kind with the same name share one, on every screen: start it on one, see it on all. Empty: the kind’s name.",
+                "es": "Los widgets de un tipo con el mismo nombre comparten uno, en todas las pantallas: se empieza en una y se ve en todas. Vacío: el nombre del tipo.",
+                "de": "Widgets einer Art mit gleichem Namen teilen sich einen, auf allen Bildschirmen: auf einem starten, auf allen sehen. Leer: der Name der Art.",
+                "zh-Hans": "同类小组件名称相同则共用一个，所有屏幕同步：在一处开始，处处可见。留空：使用类型名称。",
+                "zh-Hant": "同類小工具名稱相同則共用一個，所有螢幕同步：在一處開始，處處可見。留空：使用類型名稱。"
+              }
+            },
+            "type": "string",
+            "maxLength": 40
+          },
+          "left": {
+            "title": "Left side",
+            "description": "Empty: “Home”.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Left side",
+                "es": "Lado izquierdo",
+                "de": "Linke Seite",
+                "zh-Hans": "左侧",
+                "zh-Hant": "左側"
+              },
+              "help": {
+                "en": "Empty: “Home”.",
+                "es": "Vacío: «Local».",
+                "de": "Leer: „Heim“.",
+                "zh-Hans": "留空：“主队”。",
+                "zh-Hant": "留空：「主隊」。"
+              }
+            },
+            "type": "string",
+            "maxLength": 24
+          },
+          "right": {
+            "title": "Right side",
+            "description": "Empty: “Away”.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Right side",
+                "es": "Lado derecho",
+                "de": "Rechte Seite",
+                "zh-Hans": "右侧",
+                "zh-Hant": "右側"
+              },
+              "help": {
+                "en": "Empty: “Away”.",
+                "es": "Vacío: «Visitante».",
+                "de": "Leer: „Gast“.",
+                "zh-Hans": "留空：“客队”。",
+                "zh-Hant": "留空：「客隊」。"
+              }
+            },
+            "type": "string",
+            "maxLength": 24
+          }
+        }
+      },
+      "screenshot": "docs/score.png",
+      "animated": false,
+      "urgent": false
+    },
+    {
+      "type": "timer/reminder",
+      "name": {
+        "en": "Reminder",
+        "es": "Recordatorio",
+        "de": "Erinnerung",
+        "zh-Hans": "定时提醒",
+        "zh-Hant": "定時提醒"
+      },
+      "description": {
+        "en": "Every so often, between two times of the day: drink water, get up and stretch, rest your eyes, or your own words. An alert when one is due; a tap on the tile marks it done, and the next counts from then. It shows how many today.",
+        "es": "Cada cierto tiempo, entre dos horas del día: beber agua, levantarse y estirarse, descansar la vista o tus propias palabras. Un aviso cuando toca; un toque en la tesela lo marca como hecho, y el siguiente cuenta desde entonces. Enseña cuántos van hoy.",
+        "de": "Immer wieder, zwischen zwei Uhrzeiten: Wasser trinken, aufstehen und strecken, die Augen entspannen oder eigener Text. Eine Meldung, wenn es so weit ist; Tippen auf die Kachel hakt es ab, und die nächste zählt ab dann. Zeigt, wie viele heute.",
+        "zh-Hans": "在一天中的两个时间之间定时提醒：喝水、起身活动、让眼睛休息，或自定义文字。到时会弹出提醒；轻触图块标记完成，下一次从那时起算。显示今天完成了几次。",
+        "zh-Hant": "在一天中的兩個時間之間定時提醒：喝水、起身活動、讓眼睛休息，或自訂文字。到時會彈出提醒；輕觸圖塊標記完成，下一次從那時起算。顯示今天完成了幾次。"
+      },
+      "icon": "bell",
+      "category": "productivity",
+      "tags": [
+        "reminder",
+        "water",
+        "stretch",
+        "breaks",
+        "health",
+        "touch"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 90
+        },
+        "preferred": {
+          "w": 320,
+          "h": 200
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "timer/state"
+      ],
+      "options": {
+        "default": {
+          "kind": "water",
+          "text": "",
+          "everyMs": 3600000,
+          "from": "09:00",
+          "to": "21:00",
+          "onlyWorkHours": false
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "kind": {
+            "title": "Reminder",
+            "default": "water",
+            "x-ui": {
+              "label": {
+                "en": "Reminder",
+                "es": "Recordatorio",
+                "de": "Erinnerung",
+                "zh-Hans": "提醒",
+                "zh-Hant": "提醒"
+              },
+              "labels": {
+                "water": {
+                  "en": "Drink water",
+                  "es": "Beber agua",
+                  "de": "Wasser trinken",
+                  "zh-Hans": "喝水",
+                  "zh-Hant": "喝水"
+                },
+                "move": {
+                  "en": "Get up and stretch",
+                  "es": "Levantarse y estirarse",
+                  "de": "Aufstehen und strecken",
+                  "zh-Hans": "起身活动",
+                  "zh-Hant": "起身活動"
+                },
+                "eyes": {
+                  "en": "Rest your eyes",
+                  "es": "Descansar la vista",
+                  "de": "Augen entspannen",
+                  "zh-Hans": "让眼睛休息",
+                  "zh-Hant": "讓眼睛休息"
+                },
+                "custom": {
+                  "en": "My own words",
+                  "es": "Con mis palabras",
+                  "de": "Eigener Text",
+                  "zh-Hans": "自定义文字",
+                  "zh-Hant": "自訂文字"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "water",
+              "move",
+              "eyes",
+              "custom"
+            ]
+          },
+          "text": {
+            "title": "Your words",
+            "description": "For “My own words”: what the alert says.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Your words",
+                "es": "Tus palabras",
+                "de": "Dein Text",
+                "zh-Hans": "你的文字",
+                "zh-Hant": "你的文字"
+              },
+              "help": {
+                "en": "For “My own words”: what the alert says.",
+                "es": "Para «Con mis palabras»: lo que dice el aviso.",
+                "de": "Für „Eigener Text“: was die Meldung sagt.",
+                "zh-Hans": "用于“自定义文字”：提醒显示的内容。",
+                "zh-Hant": "用於「自訂文字」：提醒顯示的內容。"
+              }
+            },
+            "type": "string",
+            "maxLength": 60
+          },
+          "everyMs": {
+            "title": "Every",
+            "default": 3600000,
+            "x-ui": {
+              "label": {
+                "en": "Every",
+                "es": "Cada",
+                "de": "Alle",
+                "zh-Hans": "间隔",
+                "zh-Hant": "間隔"
+              },
+              "unit": "ms"
+            },
+            "type": "integer",
+            "minimum": 300000
+          },
+          "from": {
+            "title": "From",
+            "default": "09:00",
+            "x-ui": {
+              "label": {
+                "en": "From",
+                "es": "Desde",
+                "de": "Ab",
+                "zh-Hans": "开始时间",
+                "zh-Hant": "開始時間"
+              },
+              "format": "time"
+            },
+            "type": "string"
+          },
+          "to": {
+            "title": "Until",
+            "default": "21:00",
+            "x-ui": {
+              "label": {
+                "en": "Until",
+                "es": "Hasta",
+                "de": "Bis",
+                "zh-Hans": "结束时间",
+                "zh-Hant": "結束時間"
+              },
+              "format": "time"
+            },
+            "type": "string"
+          },
+          "onlyWorkHours": {
+            "title": "Only in work hours",
+            "description": "As set in Settings → Work schedule.",
+            "default": false,
+            "x-ui": {
+              "label": {
+                "en": "Only in work hours",
+                "es": "Solo en horario de trabajo",
+                "de": "Nur in der Arbeitszeit",
+                "zh-Hans": "仅在工作时间",
+                "zh-Hant": "僅在工作時間"
+              },
+              "help": {
+                "en": "As set in Settings → Work schedule.",
+                "es": "Según Ajustes → Horario de trabajo.",
+                "de": "Wie unter Einstellungen → Arbeitszeit.",
+                "zh-Hans": "按“设置 → 工作时间”。",
+                "zh-Hant": "按「設定 → 工作時間」。"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/reminder.png",
+      "animated": false,
+      "urgent": true
+    }
+  ],
+  "sources": [
+    {
+      "type": "timer/state",
+      "name": {
+        "en": "Timers",
+        "es": "Temporizadores",
+        "de": "Timer",
+        "zh-Hans": "计时器",
+        "zh-Hant": "計時器"
+      },
+      "description": {
+        "en": "The state of the plugin’s timers, kept in its data folder: shared by every screen, read again when a tap changes it.",
+        "es": "El estado de los temporizadores del plugin, guardado en su carpeta de datos: el mismo en todas las pantallas, leído de nuevo cuando un toque lo cambia.",
+        "de": "Der Zustand der Timer des Plugins, in seinem Datenordner: auf allen Bildschirmen derselbe, neu gelesen, wenn ein Tippen ihn ändert.",
+        "zh-Hans": "插件计时器的状态，保存在其数据文件夹中：所有屏幕共用，轻触改变后立即重新读取。",
+        "zh-Hant": "外掛計時器的狀態，保存在其資料夾中：所有螢幕共用，輕觸改變後立即重新讀取。"
+      },
+      "polled": false,
+      "options": {
+        "default": {},
+        "x-ui": {},
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "interludes": [],
+  "templates": [],
+  "support": {
+    "issues": "https://github.com/kiosko-lcd/kiosko-plugin-timer/issues",
+    "docs": "https://github.com/kiosko-lcd/kiosko-plugin-timer#readme"
+  },
+  "resources": {
+    "memoryMb": 40,
+    "cpu": "low",
+    "note": {
+      "en": "A small file in its data folder; while a timer runs, its tile is painted once a second.",
+      "es": "Un fichero pequeño en su carpeta de datos; mientras un temporizador corre, su tesela se pinta una vez por segundo.",
+      "de": "Eine kleine Datei in seinem Datenordner; solange ein Timer läuft, wird seine Kachel einmal pro Sekunde gezeichnet.",
+      "zh-Hans": "数据文件夹中的一个小文件；计时器运行时，其图块每秒绘制一次。",
+      "zh-Hant": "資料夾中的一個小檔案；計時器運行時，其圖塊每秒繪製一次。"
+    }
+  }
+}
