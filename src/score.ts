@@ -92,6 +92,8 @@ export const score = defineWidget({
   sources: [STATE],
   redraw: 'never',
   viewMs: 6_000,
+  // Kept and shared on every screen: a tap that acts (touch mode "all").
+  tapActs: true,
   tap: (ctx) => {
     const action = scoreAction(ctx.box, ctx.event.x, ctx.event.y, ctx.view === 'confirm');
     if (action === 'confirm') return { view: 'confirm' };

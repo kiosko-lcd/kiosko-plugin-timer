@@ -50,3 +50,9 @@ test('every text the person sees is in the five languages', () => {
   walk(plugin, 'plugin');
   assert.deepEqual(missing, []);
 });
+
+test('every tap here changes what is kept and shared: each widget that takes taps says it acts (tapActs)', () => {
+  const taking = (plugin.widgets ?? []).filter((w) => w.tap);
+  assert.equal(taking.length, 5);
+  for (const w of taking) assert.equal(w.tapActs, true, w.id);
+});

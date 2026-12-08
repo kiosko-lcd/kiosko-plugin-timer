@@ -107,6 +107,8 @@ export const countdown = defineWidget({
       },
     ];
   },
+  // Starting, pausing, resetting: shared on every screen and kept, so a tap that acts (touch mode "all").
+  tapActs: true,
   tap: (ctx) => {
     const key = keyOf('countdown', ctx.options.name);
     const seen = countdownPhase(stateOf(timersOf(ctx.sources), 'countdown', ctx.options.name), ctx.now);
@@ -160,6 +162,8 @@ export const stopwatch = defineWidget({
   options: t.object({ name: nameOption }),
   sources: [STATE],
   redraw: ({ sources, options }) => (stopwatchPhase(stateOf(timersOf(sources), 'stopwatch', options.name)) === 'running' ? 'second' : 'never'),
+  // Starting, pausing, resetting: shared on every screen and kept, so a tap that acts (touch mode "all").
+  tapActs: true,
   tap: (ctx) => {
     const key = keyOf('stopwatch', ctx.options.name);
     const seen = stopwatchPhase(stateOf(timersOf(ctx.sources), 'stopwatch', ctx.options.name));
@@ -261,6 +265,8 @@ export const pomodoro = defineWidget({
       return [{ id: `${key}-${round}-over`, level: 'info', title: W.backToWork, text: each((lang) => fill(pick(W.round, lang), { n: s.round + 1 })), icon: 'bell-ring', sound: 'chime', ttlMs: 5 * 60_000 }];
     return [];
   },
+  // Starting, pausing, resetting: shared on every screen and kept, so a tap that acts (touch mode "all").
+  tapActs: true,
   tap: (ctx) => {
     const key = keyOf('pomodoro', ctx.options.name);
     const seenState = stateOf(timersOf(ctx.sources), 'pomodoro', ctx.options.name);

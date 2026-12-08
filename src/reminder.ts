@@ -141,6 +141,8 @@ export const reminder = defineWidget({
     // The title says it all: no "tap when done" (the alert shows on screens without touch too).
     return [{ id: `${keyOf('reminder', nameKey(options))}-${d.due}`, level: 'info', title: titleOf(options), icon: r.icon, sound: 'chime', ttlMs: ALERT_MS }];
   },
+  // Kept and shared on every screen: a tap that acts (touch mode "all").
+  tapActs: true,
   tap: (ctx) => {
     update<ReminderState>(ctx.dataDir, keyOf('reminder', nameKey(ctx.options)), ctx.now, (s) => ({ kind: 'reminder', done: [...(s?.done ?? []).filter((d) => d > ctx.now - KEEP_MS), ctx.now].slice(-200) }));
     return {};
