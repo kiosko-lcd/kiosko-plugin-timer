@@ -20,6 +20,16 @@ Needs Kiosko 0.2.24 or later for taps (capability `touch`).
 
 ## Tapping it
 
+**Taps act only on screens that allow it.** Every tap here changes what is kept and shared on every screen (start, pause, reset, a point, a reminder done), so its widgets declare that their tap acts (`tapActs`), and Kiosko asks them only on screens whose owner allows it. In Kiosko's config file, on each screen where they should work:
+
+```json
+"touch": { "mode": "all" }
+```
+
+With the default (`"navigate"`), a tap on these tiles does what it does on any tile (the next widget of the tile, or the next page) and the timer is left alone; the tile still shows its state. The same rule holds for a finger, for the editor's **Tap** and for `POST /api/screens/<screen>/tap`.
+
+**A tap right after the tile changed by itself is not taken** (the screen's `settleMs`, 0.7 s): nobody resets what they hadn't seen. A running timer changes every second, so a tap on it often falls in that window: in a test, 14 of 20 taps on a running stopwatch were not taken and needed a second one. Tap again; or, on a screen used mostly for timers, set `"touch": { "mode": "all", "settleMs": 0 }` and give that protection up there. Taps on a paused or finished timer, the scoreboard and the reminders don't have this problem: their tiles stand still.
+
 - **On a touch screen** (a tablet or phone used as a screen, a panel with touch): tap the tile. The tile says what a tap does ("Tap to start", "Tap to pause"…).
 - **Without a touch screen** (most USB panels): in the editor, on the screen's live picture, switch on **Tap** and click the tile, as a finger would. The tile then says the state ("Ready", "Paused") instead of what to tap.
 - **From a script or a home automation** (a button by the door): `POST /api/screens/<screen>/tap` with the point, in the screen's pixels, and the header `X-Kiosko: 1`:
@@ -107,7 +117,8 @@ Every so often, between two times of the day: **drink water**, **get up and stre
 | Your words | For "your own words": what the tile and the alert say, as you write them (not translated). |
 | Every | 60 minutes (from 5). |
 | From, Until | 09:00 to 21:00 (across midnight works too: 22:00 to 02:00). |
-| Only in work hours | Off. On: only inside the work schedule of Kiosko's Settings. |
+| Name | Empty. Reminders of a kind with the same name (and the same words, for your own) share their count on every screen; another name keeps two apart (water at home and at the office). Shown at the top when set. |
+| Only in work hours | Off. On: only inside the work schedule of Kiosko's Settings. Its hours follow the clock across a change of summer time. |
 
 ![Water, three times today](docs/reminder.png) ![On a Kindle page, in the e-ink theme](docs/reminder-kindle.png)
 
@@ -117,6 +128,7 @@ The pictures above are the samples the gallery and the store show too: made up.
 
 - **Unit tests**: the clock arithmetic, the state file (written whole, never half; unchanged taps write nothing), the watch (one read at the start and one per change, nothing between), every tap of every widget with its result on the file, the alerts (when, which, the same one while it lasts), the reminders' hours (across midnight, work hours only, the last of the day), and every widget at every size, language and theme, with and without touch, painting inside its box.
 - **A Kiosko 0.2.29 sandbox**, live, the plugin isolated in its own process, three screens without touch: every widget driven by taps through `POST /api/screens/<screen>/tap`; a timer started on one screen, paused from another and shown on both; the alerts (time's up, the pomodoro's break and its end, a reminder) taking over every screen, the one with no timer too, and dismissed with a tap; the state kept through a restart.
+- **Again, with `tapActs`**, in a Kiosko 0.2.29 sandbox: a tap on a screen with `"mode": "all"` starts the stopwatch; on one with the default it doesn't reach it; on the running stopwatch, 6 of 20 taps were taken at once and 14 waited for the next (`settleMs`).
 
 ## Development
 

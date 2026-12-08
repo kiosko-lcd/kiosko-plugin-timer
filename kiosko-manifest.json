@@ -22,7 +22,7 @@
   "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-timer#readme",
   "repository": "https://github.com/kiosko-lcd/kiosko-plugin-timer",
   "icon": "timer",
-  "sdk": "^0.2.0",
+  "sdk": "^0.2.24",
   "platforms": [
     "linux",
     "darwin",
@@ -551,6 +551,7 @@
           "everyMs": 3600000,
           "from": "09:00",
           "to": "21:00",
+          "name": "",
           "onlyWorkHours": false
         },
         "x-ui": {},
@@ -674,6 +675,29 @@
               "format": "time"
             },
             "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "description": "Reminders of a kind with the same name (and the same words, for your own) share their count on every screen: marked done on one, done on all. Give another name to keep two apart, such as water at home and at the office. Shown at the top when set.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Name",
+                "es": "Nombre",
+                "de": "Name",
+                "zh-Hans": "名称",
+                "zh-Hant": "名稱"
+              },
+              "help": {
+                "en": "Reminders of a kind with the same name (and the same words, for your own) share their count on every screen: marked done on one, done on all. Give another name to keep two apart, such as water at home and at the office. Shown at the top when set.",
+                "es": "Los recordatorios de un tipo con el mismo nombre (y las mismas palabras, en los tuyos) comparten la cuenta en todas las pantallas: hecho en una, hecho en todas. Ponles otro nombre para separarlos, como el agua de casa y la de la oficina. Si lo pones, se ve arriba.",
+                "de": "Erinnerungen einer Art mit gleichem Namen (und gleichem Text, bei eigenen) teilen ihre Zählung auf allen Bildschirmen: auf einem erledigt, auf allen erledigt. Ein anderer Name trennt zwei, etwa Wasser zu Hause und im Büro. Oben gezeigt, wenn gesetzt.",
+                "zh-Hans": "同类提醒名称相同（自定义提醒还需文字相同）则在所有屏幕共用计数：一处完成，处处完成。起不同的名称可将两者分开，例如家里和办公室的喝水提醒。设置后显示在顶部。",
+                "zh-Hant": "同類提醒名稱相同（自訂提醒還需文字相同）則在所有螢幕共用計數：一處完成，處處完成。取不同的名稱可將兩者分開，例如家裡和辦公室的喝水提醒。設定後顯示在頂部。"
+              }
+            },
+            "type": "string",
+            "maxLength": 40
           },
           "onlyWorkHours": {
             "title": "Only in work hours",

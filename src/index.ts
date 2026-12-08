@@ -36,7 +36,7 @@ export default definePlugin({
   homepage: 'https://github.com/kiosko-lcd/kiosko-plugin-timer#readme',
   repository: 'https://github.com/kiosko-lcd/kiosko-plugin-timer',
   icon: 'timer',
-  sdk: '^0.2.0',
+  sdk: '^0.2.24',
   platforms: ['linux', 'darwin', 'win32'],
   languages: LANGUAGES,
   // Taps start and stop it, and alerts say when the time is up (Kiosko 0.2.24 or later).
