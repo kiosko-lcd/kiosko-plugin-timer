@@ -8,12 +8,12 @@ import { defineSource, t } from '@kiosko/sdk';
 import { mkdirSync, watch } from 'node:fs';
 import { L } from './i18n.ts';
 import { demoTimers } from './demo.ts';
-import { EMPTY, FILE, readTimers, type Timers } from './state.ts';
+import { EMPTY, FILE, onWrite, readTimers, type Timers } from './state.ts';
 
 export const STATE = 'timer/state';
 
 /** Reads the folder's file now and whenever it changes; returns how to stop. */
-export function watchTimers(dir: string, emit: (t: Timers) => void, log: (m: string) => void = () => undefined): () => void {
+export function watchTimers(dir: string, emit: (t: Timers) => void, log: (m: string) => void = () => undefined, watchDir: typeof watch = watch): () => void {
   try {
     mkdirSync(dir, { recursive: true });
   } catch {
@@ -22,13 +22,18 @@ export function watchTimers(dir: string, emit: (t: Timers) => void, log: (m: str
   emit(readTimers(dir));
   let pending: ReturnType<typeof setTimeout> | undefined;
   let w: ReturnType<typeof watch> | undefined;
+  // A write and its rename come together (and a tap here is told twice: by the watch and by the write): read once, a moment after.
+  const soon = () => {
+    clearTimeout(pending);
+    pending = setTimeout(() => emit(readTimers(dir)), 25);
+  };
+  // The taps of this process, even where watching fails (no inotify left, a network folder).
+  const unpoke = onWrite(dir, soon);
   try {
     // The folder, not the file: a tap replaces the file (a rename), which a watch on the file would lose.
-    w = watch(dir, { persistent: false }, (_ev, file) => {
+    w = watchDir(dir, { persistent: false }, (_ev, file) => {
       if (file && file !== FILE) return;
-      // A write and its rename come together: read once, a moment after.
-      clearTimeout(pending);
-      pending = setTimeout(() => emit(readTimers(dir)), 25);
+      soon();
     });
     w.on('error', (err) => log(`watch: ${err.message}`));
   } catch (err) {
@@ -36,6 +41,7 @@ export function watchTimers(dir: string, emit: (t: Timers) => void, log: (m: str
   }
   return () => {
     clearTimeout(pending);
+    unpoke();
     w?.close();
   };
 }

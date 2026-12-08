@@ -49,6 +49,8 @@ export interface PomodoroState {
   breakMs: number;
   /** The break of this round is the long one. */
   long: boolean;
+  /** When the round began: fixed, unlike the clock's `startedAt`, which a pause and resume move. Names its alerts. */
+  roundAt?: number;
 }
 
 export interface ScoreState {
@@ -89,6 +91,20 @@ export function readTimers(dir: string): Timers {
   }
 }
 
+/** Who reads each folder's file in this process (the source's watch): told after each write, so a tap shows even where file watching fails. */
+const readers = new Map<string, Set<() => void>>();
+
+/** Calls `poke` whenever this process writes the timers of `dir`; returns how to stop. */
+export function onWrite(dir: string, poke: () => void): () => void {
+  let set = readers.get(dir);
+  if (!set) readers.set(dir, (set = new Set()));
+  set.add(poke);
+  return () => {
+    set.delete(poke);
+    if (!set.size) readers.delete(dir);
+  };
+}
+
 /**
  * Changes one timer: `change` gets its state (undefined when there is none)
  * and returns the new one (undefined: removed; the same one: left as it is).
@@ -113,6 +129,7 @@ export function update<S extends TimerState>(dir: string, key: string, now: numb
   const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
   writeFileSync(tmp, JSON.stringify(out));
   renameSync(tmp, file);
+  for (const poke of readers.get(dir) ?? []) poke();
   return out;
 }
 

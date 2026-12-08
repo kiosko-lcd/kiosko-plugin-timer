@@ -35,3 +35,27 @@ test('the source gives the file at once, and again when a tap changes it; nothin
   await new Promise((r) => setTimeout(r, 150));
   assert.equal(got.length, n, 'stopped: no more');
 });
+
+test('where watching fails (no inotify left, a network folder), a tap still reaches every widget of this process', async () => {
+  const dir = tempDir();
+  const seen: Timers[] = [];
+  const logged: string[] = [];
+  const broken = (() => {
+    throw new Error('ENOSPC: System limit for number of file watchers reached');
+  }) as unknown as typeof import('node:fs').watch;
+  const stop = watchTimers(dir, (t) => seen.push(t), (m) => logged.push(m), broken);
+  try {
+    assert.equal(seen.length, 1);
+    assert.match(logged[0]!, /ENOSPC/);
+    update<ScoreState>(dir, keyOf('score', 'darts'), 1000, () => ({ kind: 'score', left: 1, right: 0 }));
+    for (let i = 0; i < 50 && seen.length < 2; i++) await new Promise((r) => setTimeout(r, 10));
+    assert.equal(seen.length, 2, 'told by the write itself');
+    assert.equal((seen[1]!.t[keyOf('score', 'darts')] as ScoreState).left, 1);
+  } finally {
+    stop();
+  }
+  // Stopped: not told any more.
+  update<ScoreState>(dir, keyOf('score', 'darts'), 2000, () => ({ kind: 'score', left: 2, right: 0 }));
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(seen.length, 2);
+});
