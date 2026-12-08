@@ -149,3 +149,21 @@ test('lengths in the alerts read as people say them', async () => {
   assert.deepEqual([en(20_000), en(9 * min), en(90 * min), en(120 * min)], ['20\u00a0s', '9\u00a0min', '1\u00a0h 30\u00a0min', '2\u00a0h']);
   assert.equal(lengthText(90 * min, (w) => pick(W[w], 'zh-Hans')), '1\u00a0小时 30\u00a0分钟');
 });
+
+test('pomodoro: paused in the break and going on again does not say "Time for a break" a second time', async () => {
+  const dir = tempDir();
+  const t0 = at('10:00');
+  await tap(pomodoro, MID, { dir, now: t0 });
+  const first = pomodoro.alerts!(stateCtx(pomodoro, dir, t0 + 26 * min) as never);
+  assert.equal(first.length, 1);
+  // Paused two minutes into the break, then on again: the same round, the same alert (already seen, not raised again).
+  await tap(pomodoro, MID, { dir, now: t0 + 27 * min });
+  await tap(pomodoro, MID, { dir, now: t0 + 30 * min });
+  const again = pomodoro.alerts!(stateCtx(pomodoro, dir, t0 + 30 * min + 1_000) as never);
+  assert.equal(again.length, 1);
+  assert.equal(again[0]!.id, first[0]!.id);
+  // The next round's break is another one.
+  await tap(pomodoro, MID, { dir, now: t0 + 45 * min });
+  const next = pomodoro.alerts!(stateCtx(pomodoro, dir, t0 + 71 * min) as never);
+  assert.notEqual(next[0]!.id, first[0]!.id);
+});

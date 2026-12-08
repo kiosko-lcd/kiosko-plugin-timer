@@ -215,7 +215,7 @@ export function pomodoroAt(s: PomodoroState | undefined, now: number): { phase: 
 
 const newRound = (round: number, o: typeof pomodoroOptions.default, now: number): PomodoroState => {
   const long = round % o.longEvery === 0;
-  return { kind: 'pomodoro', clock: start(now), round, workMs: o.workMs, breakMs: long ? o.longMs : o.shortMs, long };
+  return { kind: 'pomodoro', clock: start(now), round, workMs: o.workMs, breakMs: long ? o.longMs : o.shortMs, long, roundAt: now };
 };
 
 export const pomodoro = defineWidget({
@@ -243,10 +243,12 @@ export const pomodoro = defineWidget({
     const p = pomodoroAt(s, now);
     if (!s || p.paused) return [];
     const key = keyOf('pomodoro', options.name);
+    // Named by the round, not by when its clock last ran: pausing and going on in the break doesn't say "break" again.
+    const round = `${s.round}-${s.roundAt ?? s.clock.startedAt}`;
     if (p.phase === 'break')
       return [
         {
-          id: `${key}-${s.round}-break-${s.clock.startedAt}`,
+          id: `${key}-${round}-break`,
           level: 'info',
           title: W.breakTime,
           text: each((lang) => `${pick(s.long ? W.longBreak : W.shortBreak, lang)} · ${lengthText(s.breakMs, (w) => pick(W[w], lang))}`),
@@ -256,7 +258,7 @@ export const pomodoro = defineWidget({
         },
       ];
     if (p.phase === 'over')
-      return [{ id: `${key}-${s.round}-over-${s.clock.startedAt}`, level: 'info', title: W.backToWork, text: each((lang) => fill(pick(W.round, lang), { n: s.round + 1 })), icon: 'bell-ring', sound: 'chime', ttlMs: 5 * 60_000 }];
+      return [{ id: `${key}-${round}-over`, level: 'info', title: W.backToWork, text: each((lang) => fill(pick(W.round, lang), { n: s.round + 1 })), icon: 'bell-ring', sound: 'chime', ttlMs: 5 * 60_000 }];
     return [];
   },
   tap: (ctx) => {

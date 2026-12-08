@@ -37,6 +37,17 @@ const options = t.object({
   everyMs: t.duration({ default: 60 * 60_000, min: 5 * 60_000, label: L('Every', 'Cada', 'Alle', '间隔', '間隔') }),
   from: t.string({ default: '09:00', format: 'time', label: L('From', 'Desde', 'Ab', '开始时间', '開始時間') }),
   to: t.string({ default: '21:00', format: 'time', label: L('Until', 'Hasta', 'Bis', '结束时间', '結束時間') }),
+  name: t.string({
+    label: L('Name', 'Nombre', 'Name', '名称', '名稱'),
+    help: L(
+      'Reminders of a kind with the same name (and the same words, for your own) share their count on every screen: marked done on one, done on all. Give another name to keep two apart, such as water at home and at the office. Shown at the top when set.',
+      'Los recordatorios de un tipo con el mismo nombre (y las mismas palabras, en los tuyos) comparten la cuenta en todas las pantallas: hecho en una, hecho en todas. Ponles otro nombre para separarlos, como el agua de casa y la de la oficina. Si lo pones, se ve arriba.',
+      'Erinnerungen einer Art mit gleichem Namen (und gleichem Text, bei eigenen) teilen ihre Zählung auf allen Bildschirmen: auf einem erledigt, auf allen erledigt. Ein anderer Name trennt zwei, etwa Wasser zu Hause und im Büro. Oben gezeigt, wenn gesetzt.',
+      '同类提醒名称相同（自定义提醒还需文字相同）则在所有屏幕共用计数：一处完成，处处完成。起不同的名称可将两者分开，例如家里和办公室的喝水提醒。设置后显示在顶部。',
+      '同類提醒名稱相同（自訂提醒還需文字相同）則在所有螢幕共用計數：一處完成，處處完成。取不同的名稱可將兩者分開，例如家裡和辦公室的喝水提醒。設定後顯示在頂部。',
+    ),
+    maxLength: 40,
+  }),
   onlyWorkHours: t.boolean({
     label: L('Only in work hours', 'Solo en horario de trabajo', 'Nur in der Arbeitszeit', '仅在工作时间', '僅在工作時間'),
     help: L('As set in Settings → Work schedule.', 'Según Ajustes → Horario de trabajo.', 'Wie unter Einstellungen → Arbeitszeit.', '按“设置 → 工作时间”。', '按「設定 → 工作時間」。'),
@@ -44,11 +55,18 @@ const options = t.object({
 });
 type Opts = typeof options.default;
 
-/** Its timer's name: reminders of a kind share one (with the same words, for your own). */
-const nameKey = (o: Pick<Opts, 'kind' | 'text'>) => `${o.kind}:${o.kind === 'custom' ? o.text : ''}`;
+/** Its timer's name: reminders of a kind share one (with the same words, for your own), unless their names differ. */
+const nameKey = (o: Pick<Opts, 'kind' | 'text' | 'name'>) => `${o.kind}:${o.kind === 'custom' ? o.text : ''}${o.name.trim() ? `:${o.name}` : ''}`;
 const stateFor = (sources: Record<string, unknown>, o: Opts) => stateOf(timersOf(sources), 'reminder', nameKey(o));
 /** Whether it counts now: always, or only in work hours when it says so. */
 const counts = (o: Opts, workday: Workday, now: number) => !o.onlyWorkHours || isWorkingAt(workday, now);
+
+/** The same wall-clock time a day later (or earlier): 23 or 25 hours across a change of summer time. */
+export function dayAfter(ms: number, days = 1): number {
+  const d = new Date(ms);
+  d.setDate(d.getDate() + days);
+  return d.getTime();
+}
 
 /** `HH:MM` of the day of `now`, as epoch ms (local time). */
 function at(now: number, hhmm: string, fallback: string): number {
@@ -77,24 +95,24 @@ export function dueAt(o: Pick<Opts, 'everyMs' | 'from' | 'to'>, s: ReminderState
   let end = at(now, o.to, '21:00');
   // Hours across midnight (22:00–02:00): the window that holds `now`, or the next.
   if (end <= start) {
-    if (now < end) start -= 86_400_000;
-    else end += 86_400_000;
+    if (now < end) start = dayAfter(start, -1);
+    else end = dayAfter(end);
   }
   const dayStart = new Date(now).setHours(0, 0, 0, 0);
   const today = (s?.done ?? []).filter((d) => d >= dayStart && d <= now).length;
   if (now < start || now >= end || !working) {
-    return { on: false, ...(working ? { backAt: now < start ? start : start + 86_400_000 } : {}), today };
+    return { on: false, ...(working ? { backAt: now < start ? start : dayAfter(start) } : {}), today };
   }
   const last = Math.max(start, ...(s?.done ?? []).filter((d) => d >= start && d <= now));
   const every = Math.max(60_000, o.everyMs);
   const k = Math.floor((now - last) / every);
   const current = k >= 1 ? last + k * every : undefined;
   const next = last + (k + 1) * every;
-  return { on: true, ...(current !== undefined && now - current < ALERT_MS ? { due: current } : {}), ...(next < end ? { next } : { backAt: start + 86_400_000 }), today };
+  return { on: true, ...(current !== undefined && now - current < ALERT_MS ? { due: current } : {}), ...(next < end ? { next } : { backAt: dayAfter(start) }), today };
 }
 
 const titleOf = (o: Pick<Opts, 'kind' | 'text'>) => (o.kind === 'custom' && o.text.trim() ? o.text.trim() : REMINDERS[o.kind as ReminderKind].alert);
-const nameOf = (o: Pick<Opts, 'kind' | 'text'>) => (o.kind === 'custom' && o.text.trim() ? o.text.trim() : REMINDERS[o.kind as ReminderKind].name);
+const nameOf = (o: Pick<Opts, 'kind' | 'text' | 'name'>) => o.name.trim() || (o.kind === 'custom' && o.text.trim() ? o.text.trim() : REMINDERS[o.kind as ReminderKind].name);
 
 type Ctx = RenderContext<Opts, unknown>;
 

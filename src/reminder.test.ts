@@ -69,3 +69,39 @@ test('only in work hours: quiet on a Saturday, and it says why', () => {
   assert.deepEqual(reminder.alerts!(stateCtx(reminder, dir, at('10:00', 12), o) as never), [], 'a Saturday');
   assert.ok(paint(reminder, dir, at('10:00', 12), { options: o }).texts.includes('Outside work hours'));
 });
+
+test('the eve of a change of summer time: back at its time tomorrow, not an hour off', () => {
+  const tz = process.env.TZ;
+  process.env.TZ = 'Europe/Madrid';
+  try {
+    // Saturday 27 March 2027, 22:00; the clocks go forward that night.
+    const sat = new Date(2027, 2, 27, 22, 0).getTime();
+    const d = dueAt(hourly, undefined, sat);
+    assert.equal(new Date(d.backAt!).getHours(), 9);
+    assert.equal(new Date(d.backAt!).getDate(), 28);
+    // The last one of the day, the same.
+    const last = dueAt(hourly, undefined, new Date(2027, 2, 27, 20, 30).getTime());
+    assert.equal(new Date(last.backAt!).getHours(), 9);
+    // Hours across midnight on the night they go back (31 October 2027).
+    const night = { ...hourly, from: '22:00', to: '02:00' };
+    const sun = dueAt(night, undefined, new Date(2027, 9, 31, 1, 30).getTime());
+    assert.equal(sun.on, true);
+    assert.equal(new Date(dueAt(night, undefined, new Date(2027, 9, 30, 21, 0).getTime()).backAt!).getHours(), 22);
+  } finally {
+    if (tz === undefined) delete process.env.TZ;
+    else process.env.TZ = tz;
+  }
+});
+
+test('two reminders of a kind with different names keep their own count; the name shows at the top', async () => {
+  const dir = tempDir();
+  const now = at('10:30');
+  await tap(reminder, { fx: 0.5, fy: 0.5 }, { dir, now, options: { name: 'Office' } });
+  assert.ok(paint(reminder, dir, now + 1000, { options: { name: 'Office' } }).texts.includes('Office'));
+  const office = paint(reminder, dir, now + 1000, { options: { name: 'Office' } }).texts.join(' | ');
+  const home = paint(reminder, dir, now + 1000, { options: { name: 'Home' } }).texts.join(' | ');
+  const plain = paint(reminder, dir, now + 1000).texts.join(' | ');
+  assert.match(office, /Today: 1/);
+  assert.match(home, /Today: 0/);
+  assert.match(plain, /Today: 0/);
+});
