@@ -3,12 +3,13 @@
  * screen does them: the widget sees what the source last read from the
  * folder, and its tap writes to the folder.
  */
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after } from 'node:test';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { createBaseContext, DEFAULT_WORKDAY, validate, type Box, type TapResult, type WidgetDefinition, type Workday } from '@kiosko/sdk';
+import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
+import { createBaseContext, DEFAULT_WORKDAY, themeById, validate, type Box, type TapResult, type Theme, type ThemeFonts, type WidgetDefinition, type Workday } from '@kiosko/sdk';
 import { renderWidget, type RenderOptions } from '@kiosko/sdk/testing';
 import { STATE } from './source.ts';
 import { readTimers } from './state.ts';
@@ -25,6 +26,30 @@ export const tempDir = () => {
   made.push(d);
   return d;
 };
+
+/**
+ * The panel's own fonts: Kiosko paints with DejaVu Sans Condensed and DejaVu
+ * Sans Mono (from the `dejavu-fonts-ttf` it depends on), but `renderWidget`
+ * registers no font, so the other tests paint with whatever the system falls
+ * back to (Arial on macOS and Windows). Registered under names of their own;
+ * null where the files are not found (the plugin installed on its own).
+ */
+export const PANEL_FONTS: ThemeFonts | null = (() => {
+  let dir = '/usr/share/fonts/truetype/dejavu';
+  try {
+    dir = join(dirname(createRequire(import.meta.url).resolve('dejavu-fonts-ttf/package.json')), 'ttf');
+  } catch {
+    /* not installed: the system's, if any */
+  }
+  const fonts: ThemeFonts = { sans: 'Panel Sans', sansBold: 'Panel Sans Bold', mono: 'Panel Mono', monoBold: 'Panel Mono Bold' };
+  const files = ['DejaVuSansCondensed.ttf', 'DejaVuSansCondensed-Bold.ttf', 'DejaVuSansMono.ttf', 'DejaVuSansMono-Bold.ttf'];
+  if (!files.every((f) => existsSync(join(dir, f)))) return null;
+  Object.values(fonts).forEach((family, i) => GlobalFonts.registerFromPath(join(dir, files[i]!), family));
+  return fonts;
+})();
+
+/** A theme painted with the panel's own fonts. */
+export const panelTheme = (id: string): Theme => ({ ...themeById(id), fonts: PANEL_FONTS! });
 
 /** A local time of 9 December 2026 (a Wednesday), as epoch ms. */
 export const at = (hhmm: string, day = 9) => new Date(`2026-12-${String(day).padStart(2, '0')}T${hhmm}:00`).getTime();

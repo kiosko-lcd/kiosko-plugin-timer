@@ -7,6 +7,7 @@
 import type { Box, Graphics, RenderContext } from '@kiosko/sdk';
 
 type Ctx = RenderContext<any, any>;
+type TextOpts = Parameters<Ctx['kit']['drawTracked']>[4];
 
 export interface Layout {
   head: Box;
@@ -55,6 +56,40 @@ export function clockText(ms: number, round: 'up' | 'down'): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 }
 
+/**
+ * How far a text's ink goes past where the kit puts it, in whole pixels: its
+ * first letter before its start (a "T" or an "A" in some fonts) and its last
+ * one past its width (a bold "t"). Measured with the font that paints it, as
+ * each system paints with its own, and rounded up.
+ */
+export function overhang(g: Graphics, kit: Ctx['kit'], text: string, o: TextOpts): { left: number; right: number } {
+  const chars = [...text];
+  if (!chars.length) return { left: 0, right: 0 };
+  const small = o.smallCaps === true && !kit.hasCjk(text);
+  const measure = (ch: string) => {
+    const lower = small && ch !== ch.toUpperCase() && ch === ch.toLowerCase();
+    g.font = `${lower ? o.size * (o.capRatio ?? 0.76) : o.size}px "${o.family}"`;
+    return g.measureText(small ? ch.toUpperCase() : ch);
+  };
+  g.save();
+  const first = measure(chars[0]!);
+  const last = measure(chars.at(-1)!);
+  g.restore();
+  return { left: Math.max(0, Math.ceil(first.actualBoundingBoxLeft)), right: Math.max(0, Math.ceil(last.actualBoundingBoxRight - last.width)) };
+}
+
+/**
+ * A text from `x` (or, right-aligned, up to `x`), cut to `max` wide by its
+ * ink rather than its advance, so a text on the tile's edge paints nothing
+ * past it whatever the font.
+ */
+export function drawFitted(g: Graphics, kit: Ctx['kit'], text: string, x: number, y: number, max: number, o: TextOpts): number {
+  const whole = overhang(g, kit, text, o);
+  const shown = kit.truncate(g, text, Math.max(0, max - whole.left - whole.right), o);
+  const ink = shown === text ? whole : overhang(g, kit, shown, o);
+  return kit.drawTracked(g, shown, o.align === 'right' ? x - ink.right : x + ink.left, y, o);
+}
+
 /** Small caps, faint: the name at the top left, and a word at the top right (the state). */
 export function drawHead(g: Graphics, ctx: Ctx, l: Layout, left: string, right = '', rightColor?: string): void {
   const { kit, theme } = ctx;
@@ -63,11 +98,8 @@ export function drawHead(g: Graphics, ctx: Ctx, l: Layout, left: string, right =
   const bold = { ...font, family: theme.fonts.sansBold };
   if (right) bold.size = Math.max(Math.round(size * 0.75), Math.min(size, kit.fitSize(g, right, l.head.w * 0.45, bold, Math.round(size * 0.75))));
   const rw = right ? Math.min(l.head.w * 0.45, kit.measureTracked(g, right, bold)) : 0;
-  kit.drawTracked(g, kit.truncate(g, left, l.head.w - rw - size, font), l.head.x, l.head.y + size, font);
-  if (right) {
-    const f = { ...bold, color: rightColor ?? theme.colors.inkDim };
-    kit.drawTracked(g, kit.truncate(g, right, rw + 1, f), l.head.x + l.head.w, l.head.y + size, { ...f, align: 'right' });
-  }
+  drawFitted(g, kit, left, l.head.x, l.head.y + size, l.head.w - rw - size, font);
+  if (right) drawFitted(g, kit, right, l.head.x + l.head.w, l.head.y + size, rw + 1, { ...bold, color: rightColor ?? theme.colors.inkDim, align: 'right' });
 }
 
 /** The time, as big as its box allows, centred. */
@@ -92,8 +124,8 @@ export function drawLine(g: Graphics, ctx: Ctx, l: Layout, left: string, leftCol
   const room = l.line.w - (rw ? rw + size : 0);
   // A little smaller rather than cut ("Time's up" in a narrow tile), then cut.
   lf.size = Math.max(Math.round(size * 0.72), Math.min(size, kit.fitSize(g, left, room, lf, Math.round(size * 0.72))));
-  kit.drawTracked(g, kit.truncate(g, left, room, lf), l.line.x, l.line.y + size * 0.95, lf);
-  if (right) kit.drawTracked(g, kit.truncate(g, right, rw + 1, rf), l.line.x + l.line.w, l.line.y + size * 0.95, { ...rf, align: 'right' });
+  drawFitted(g, kit, left, l.line.x, l.line.y + size * 0.95, room, lf);
+  if (right) drawFitted(g, kit, right, l.line.x + l.line.w, l.line.y + size * 0.95, rw + 1, { ...rf, align: 'right' });
 }
 
 /** A thin bar of how far it has gone (0 to 1). */

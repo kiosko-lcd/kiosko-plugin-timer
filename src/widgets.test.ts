@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import type { Theme } from '@kiosko/sdk';
 import { renderWidget } from '@kiosko/sdk/testing';
 import plugin from './index.ts';
 import { demoTimers } from './demo.ts';
 import { STATE } from './source.ts';
 import { keyOf, type Timers } from './state.ts';
-import { at } from './test-helpers.ts';
+import { at, PANEL_FONTS, panelTheme } from './test-helpers.ts';
 
 const now = at('11:47');
 const LOCALES = ['en', 'es', 'de', 'zh-CN', 'zh-TW'];
@@ -29,7 +30,8 @@ const CASES = [
   ...[{ w: 1920, h: 462 }, { w: 600, h: 800 }].flatMap((size) => ['de', 'zh-TW'].map((locale) => ({ size, locale }))),
 ];
 
-test('every widget, at every size and language, with and without touch, paints inside its box', () => {
+/** Where the widgets paint outside their box, with the system's fonts or with the given theme's. */
+function spills(theme: (id: string) => string | Theme = (id) => id): string[] {
   const problems: string[] = [];
   for (const w of plugin.widgets ?? []) {
     const cases = [...CASES, ...LOCALES.map((locale) => ({ size: w.size!.preferred!, locale }))];
@@ -41,7 +43,7 @@ test('every widget, at every size and language, with and without touch, paints i
       ];
       for (const [label, sources, touch] of runs) {
         for (const view of w.id === 'score' && touch ? [undefined, 'confirm'] : [undefined]) {
-          const r = renderWidget(w, { now, size, locale, sources, touch, ...(view ? { view } : {}), theme: size.w === 600 ? 'ink' : 'midnight', options: { left: 'Ballesteros', right: 'Fernández-Villaverde' } });
+          const r = renderWidget(w, { now, size, locale, sources, touch, ...(view ? { view } : {}), theme: theme(size.w === 600 ? 'ink' : 'midnight'), options: { left: 'Ballesteros', right: 'Fernández-Villaverde' } });
           const where = `${w.id} ${size.w}×${size.h} ${locale} ${label}${touch ? ' touch' : ''}${view ? ` ${view}` : ''}`;
           if (r.error) problems.push(`${where}: ${r.error}`);
           else if (r.outside > 0) problems.push(`${where}: ${r.outside} px outside`);
@@ -49,7 +51,17 @@ test('every widget, at every size and language, with and without touch, paints i
       }
     }
   }
-  assert.deepEqual(problems, []);
+  return problems;
+}
+
+test('every widget, at every size and language, with and without touch, paints inside its box', () => {
+  assert.deepEqual(spills(), []);
+});
+
+// Text is kept in by its ink, not its advance: a "T" or an "A" paints before its start in some
+// fonts, a bold "t" past its width.
+test('and with the panel’s own fonts, the same on every system', { skip: PANEL_FONTS ? false : 'DejaVu not found' }, () => {
+  assert.deepEqual(spills(panelTheme), []);
 });
 
 test('the gallery shows each one doing something', () => {
