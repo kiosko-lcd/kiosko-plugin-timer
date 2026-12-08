@@ -26,7 +26,7 @@ Needs Kiosko 0.2.24 or later for taps (capability `touch`).
 "touch": { "mode": "all" }
 ```
 
-With the default (`"navigate"`), a tap on these tiles does what it does on any tile (the next widget of the tile, or the next page) and the timer is left alone; the tile still shows its state. The same rule holds for a finger, for the editor's **Tap** and for `POST /api/screens/<screen>/tap`.
+With the default (`"navigate"`), a tap on these tiles does what it does on any tile (the next widget of the tile, or the next page) and the timer is left alone; the tile still shows its state, and on a touch screen even its hints ("Tap to start"), because Kiosko tells widgets whether a screen takes taps, not whether theirs reach. The same rule holds for a finger, for the editor's **Tap** and for `POST /api/screens/<screen>/tap`.
 
 **A tap right after the tile changed by itself is not taken** (the screen's `settleMs`, 0.7 s): nobody resets what they hadn't seen. A running timer changes every second, so a tap on it often falls in that window: in a test, 14 of 20 taps on a running stopwatch were not taken and needed a second one. Tap again; or, on a screen used mostly for timers, set `"touch": { "mode": "all", "settleMs": 0 }` and give that protection up there. Taps on a paused or finished timer, the scoreboard and the reminders don't have this problem: their tiles stand still.
 
